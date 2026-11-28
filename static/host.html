@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CouchPad Host — FIFA Phone Controllers</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --card: #131c30;
+      --border: #253454;
+      --text: #eef3ff;
+      --muted: #92a4c8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #172442 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 26px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .pill.ok { border-color: #16a34a; background: #052e16; color: #86efac; }
+    .pill.warn { border-color: #ea580c; background: #431407; color: #fed7aa; }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .qr-wrap {
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-wrap img, .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+    .url-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .url-chip {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+    .steps {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .steps strong { color: var(--text); }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #1f2d4a;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: #2563eb; border-color: #60a5fa; }
+    button.danger { background: #991b1b; border-color: #f87171; }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .slot-card {
+      background: #0f172a;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .slot-title { font-size: 17px; font-weight: 800; }
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--muted);
+    }
+    .status-tag.online { background: #14532d; color: #86efac; }
+    .status-tag.plugged { background: #1e3a8a; color: #bfdbfe; }
+    .mini-input {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: #090e1a;
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 54px;
+    }
+    .driver-help {
+      margin-top: 12px;
+      background: #431407;
+      border: 1px solid #fb923c;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #ffedd5;
+      line-height: 1.5;
+    }
+    code {
+      background: #0b1120;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CouchPad Host Dashboard</h1>
+        <div class="subtitle">Turn phones into virtual Xbox 360 controllers for FIFA</div>
+      </div>
+      <div id="driverPill" class="pill">Checking ViGEmBus…</div>
+    </header>
+
+    <div class="grid-top">
+      <div class="card qr-box">
+        <div class="qr-wrap" id="qrWrap">Loading QR…</div>
+        <div class="url-list" id="urlList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">How all 3 friends connect</h3>
+        <ol class="steps">
+          <li>Connect your laptop and all 3 phones to the <strong>same Wi-Fi</strong> (or turn on <strong>Windows Mobile Hotspot</strong> on your laptop and connect all 3 phones to it for lowest lag).</li>
+          <li>On each phone, scan the QR code or open the URL shown on the left in Chrome/Safari.</li>
+          <li>Turn each phone sideways (landscape). Each phone automatically gets a player slot (<strong>P1, P2, P3</strong>).</li>
+          <li>Launch <strong>FIFA</strong> and go to <strong>Select Sides</strong> — Windows will see 3 separate Xbox 360 controllers.</li>
+        </ol>
+
+        <div class="actions-row">
+          <button class="primary" id="plug3Btn">Pre-plug 3 Xbox Controllers</button>
+          <button id="unplugAllBtn">Reset All Controllers</button>
+        </div>
+
+        <div id="driverHelp" class="driver-help" style="display:none;">
+          <strong>ViGEmBus driver is missing on this laptop.</strong><br />
+          Run <code>setup_driver.ps1</code> (or in PowerShell run <code>winget install Nefarius.ViGEmBus</code>) and restart CouchPad so FIFA can detect the virtual Xbox controllers.
+          <div id="driverErrText" style="margin-top:6px; opacity:0.85;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Player Slots</h3>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const BUTTON_NAMES = [
+      [0x1000, "A"], [0x2000, "B"], [0x4000, "X"], [0x8000, "Y"],
+      [0x0100, "LB"], [0x0200, "RB"], [0x0010, "START"], [0x0020, "VIEW"],
+      [0x0001, "UP"], [0x0002, "DOWN"], [0x0004, "LEFT"], [0x0008, "RIGHT"],
+    ];
+    const COLORS = { 1: "#3b82f6", 2: "#ef4444", 3: "#22c55e", 4: "#eab308" };
+
+    const driverPill = document.getElementById("driverPill");
+    const driverHelp = document.getElementById("driverHelp");
+    const driverErrText = document.getElementById("driverErrText");
+    const urlList = document.getElementById("urlList");
+    const qrWrap = document.getElementById("qrWrap");
+    const slotsGrid = document.getElementById("slotsGrid");
+    let ws = null;
+    let qrLoadedFor = "";
+
+    function formatButtons(mask, lt, rt) {
+      const pressed = BUTTON_NAMES.filter(([bit]) => (mask & bit) !== 0).map(([, name]) => name);
+      if (lt > 20) pressed.push("LT");
+      if (rt > 20) pressed.push("RT");
+      return pressed.length ? pressed.join(" + ") : "Idle";
+    }
+
+    function renderState(data) {
+      if (data.driverReady) {
+        driverPill.textContent = "ViGEmBus Driver: Ready";
+        driverPill.className = "pill ok";
+        driverHelp.style.display = "none";
+      } else {
+        driverPill.textContent = data.dryRun ? "Dry-Run Mode (No ViGEmBus)" : "ViGEmBus Driver: Missing";
+        driverPill.className = "pill warn";
+        driverHelp.style.display = "block";
+        driverErrText.textContent = data.driverError || "";
+      }
+
+      if (Array.isArray(data.urls) && data.urls.length) {
+        urlList.innerHTML = data.urls.map((u) => `<div class="url-chip">${u}</div>`).join("");
+        const primary = data.urls[0];
+        if (qrLoadedFor !== primary) {
+          qrLoadedFor = primary;
+          qrWrap.innerHTML = `<img src="/qr.svg?url=${encodeURIComponent(primary)}" alt="Join QR Code" />`;
+        }
+      }
+
+      slotsGrid.innerHTML = data.slots.map((s) => {
+        const statusClass = s.connected ? "online" : (s.plugged ? "plugged" : "");
+        const statusText = s.connected ? "Phone Connected" : (s.plugged ? "Plugged (Waiting)" : "Empty");
+        const activeStr = formatButtons(s.buttons, s.lt, s.rt);
+        return `
+          <div class="slot-card" style="border-color: ${s.connected ? COLORS[s.slot] : '#253454'}">
+            <div class="slot-head">
+              <span class="slot-title" style="color:${COLORS[s.slot]}">Player ${s.slot}</span>
+              <span class="status-tag ${statusClass}">${statusText}</span>
+            </div>
+            <div class="mini-input">
+              <div>Btns: <strong>${activeStr}</strong></div>
+              <div>LS: ${Math.round(s.lx / 327.67)}%, ${Math.round(s.ly / 327.67)}%</div>
+              <div>RS: ${Math.round(s.rx / 327.67)}%, ${Math.round(s.ry / 327.67)}%</div>
+            </div>
+            <button class="danger" onclick="kickSlot(${s.slot})">Disconnect / Reset P${s.slot}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.kickSlot = function (slot) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "kick", slot }));
+      }
+    };
+
+    document.getElementById("plug3Btn").addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "plug_count", count: 3 }));
+      }
+    });
+
+    document.getElementById("unplugAllBtn").addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "reset_all" }));
+      }
+    });
+
+    function connectHost() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/host`);
+      ws.addEventListener("message", (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === "state") renderState(msg);
+        } catch (_) {}
+      });
+      ws.addEventListener("close", () => setTimeout(connectHost, 1500));
+    }
+    connectHost();
+  </script>
+</body>
+</html>

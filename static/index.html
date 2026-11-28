@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>CouchPad — FIFA Phone Gamepad</title>
+  <link rel="stylesheet" href="/static/pad.css" />
+</head>
+<body>
+  <!-- Rotate / Join Overlay -->
+  <div id="rotatePrompt" class="rotate-prompt hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>Turn Phone Sideways</h2>
+      <p>Play in landscape mode for the FIFA controller layout.</p>
+      <button id="dismissRotateBtn" class="btn-secondary">Use Anyway</button>
+    </div>
+  </div>
+
+  <div id="driverBanner" class="driver-banner hidden">
+    ⚠️ Laptop ViGEmBus driver not detected — inputs won't reach FIFA yet. Check the laptop screen for setup.
+  </div>
+
+  <main class="gamepad-shell">
+    <!-- Top Center Bar -->
+    <header class="top-bar">
+      <div class="top-left-group">
+        <button id="slotBadge" class="slot-badge" title="Switch Player Slot">
+          <span class="dot"></span>
+          <span id="slotLabel">Connecting…</span>
+        </button>
+        <span id="pingBadge" class="ping-badge">-- ms</span>
+      </div>
+
+      <div class="top-center-group">
+        <button class="sys-btn" data-btn="BACK" aria-label="Back / Select">VIEW</button>
+        <button class="sys-btn pause-btn" data-btn="START" aria-label="Start / Pause">PAUSE</button>
+      </div>
+
+      <div class="top-right-group">
+        <button id="modeToggleBtn" class="icon-btn" title="Toggle Pro Controls (Right Stick & D-Pad)">Pro: OFF</button>
+        <button id="fullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Main Controller Area -->
+    <section class="pad-body">
+      <!-- LEFT HAND -->
+      <div class="side-zone left-zone">
+        <div class="shoulder-row left-shoulders">
+          <button class="shoulder-btn trigger-btn" data-trigger="lt">
+            <span class="btn-code">LT</span>
+            <span class="btn-hint">Jockey</span>
+          </button>
+          <button class="shoulder-btn bumper-btn" data-btn="LB">
+            <span class="btn-code">LB</span>
+            <span class="btn-hint">Switch</span>
+          </button>
+        </div>
+
+        <div class="stick-and-dpad">
+          <div id="leftStickZone" class="stick-zone" aria-label="Left Analog Stick">
+            <div class="stick-base" id="leftStickBase">
+              <div class="stick-crosshair"></div>
+              <div class="stick-knob" id="leftStickKnob"></div>
+            </div>
+            <span class="zone-caption">MOVE</span>
+          </div>
+
+          <div id="dpadContainer" class="dpad hidden-in-easy" aria-label="D-Pad">
+            <button class="dpad-btn dpad-up" data-btn="DPAD_UP">▲</button>
+            <button class="dpad-btn dpad-left" data-btn="DPAD_LEFT">◀</button>
+            <button class="dpad-btn dpad-right" data-btn="DPAD_RIGHT">▶</button>
+            <button class="dpad-btn dpad-down" data-btn="DPAD_DOWN">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT HAND -->
+      <div class="side-zone right-zone">
+        <div class="shoulder-row right-shoulders">
+          <button class="shoulder-btn bumper-btn" data-btn="RB">
+            <span class="btn-code">RB</span>
+            <span class="btn-hint">Finesse</span>
+          </button>
+          <button class="shoulder-btn trigger-btn sprint-btn" data-trigger="rt">
+            <span class="btn-code">RT</span>
+            <span class="btn-hint">Sprint</span>
+          </button>
+        </div>
+
+        <div class="right-controls">
+          <div id="rightStickZone" class="stick-zone mini-stick hidden-in-easy" aria-label="Right Analog Stick">
+            <div class="stick-base" id="rightStickBase">
+              <div class="stick-knob" id="rightStickKnob"></div>
+            </div>
+            <span class="zone-caption">SKILL (RS)</span>
+          </div>
+
+          <div class="abxy-diamond" aria-label="Face Buttons">
+            <button class="face-btn btn-y" data-btn="Y">
+              <span class="face-letter">Y</span>
+              <span class="face-hint">Through</span>
+            </button>
+            <button class="face-btn btn-x" data-btn="X">
+              <span class="face-letter">X</span>
+              <span class="face-hint">Lob</span>
+            </button>
+            <button class="face-btn btn-b" data-btn="B">
+              <span class="face-letter">B</span>
+              <span class="face-hint">Shoot</span>
+            </button>
+            <button class="face-btn btn-a" data-btn="A">
+              <span class="face-letter">A</span>
+              <span class="face-hint">Pass</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings / Slot Picker Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Controller Settings</h3>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <label class="field-label">Player Slot</label>
+        <div id="slotPicker" class="slot-picker">
+          <button class="slot-pick-btn" data-slot="1">P1</button>
+          <button class="slot-pick-btn" data-slot="2">P2</button>
+          <button class="slot-pick-btn" data-slot="3">P3</button>
+          <button class="slot-pick-btn" data-slot="4">P4</button>
+        </div>
+      </div>
+
+      <div class="modal-section toggle-row">
+        <span>Vibration Feedback</span>
+        <input type="checkbox" id="hapticToggle" checked />
+      </div>
+
+      <div class="modal-section toggle-row">
+        <span>Show FIFA Button Hints</span>
+        <input type="checkbox" id="hintsToggle" checked />
+      </div>
+
+      <div class="modal-section toggle-row">
+        <span>Pro Mode (Right Stick + D-Pad)</span>
+        <input type="checkbox" id="proModeToggle" />
+      </div>
+
+      <div class="modal-section">
+        <label class="field-label">Stick Deadzone: <span id="deadzoneVal">12%</span></label>
+        <input type="range" id="deadzoneSlider" min="0" max="30" value="12" />
+      </div>
+
+      <div class="modal-actions">
+        <button id="reconnectBtn" class="btn-secondary">Reconnect</button>
+        <button id="leaveBtn" class="btn-danger">Disconnect Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/pad.js"></script>
+</body>
+</html>
